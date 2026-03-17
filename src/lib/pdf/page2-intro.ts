@@ -4,7 +4,7 @@
  * =============================================================================
  *
  * Renders the personalized introduction page with:
- * - Simple header (blue rect with "'t WEB")
+ * - Decorative curve + logo (consistent with all other pages)
  * - Greeting: "Beste {aanhef},"
  * - Two intro paragraphs (mentioning sector)
  * - "Besproken onderwerpen" header
@@ -21,14 +21,15 @@
 import { jsPDF } from "jspdf";
 import type { QuoteFormData } from "@/types";
 import { TOPIC_ITEMS } from "@/types";
-import { COLORS, LAYOUT, FONT_SIZE } from "./config";
-import { drawSimpleHeader, setSmallFont } from "./utils";
+import { COLORS, LAYOUT, FONT_SIZE, FOOTER } from "./config";
+import { drawTopRightCurve, drawLogo, setSmallFont } from "./utils";
 
 export function renderPage2(doc: jsPDF, data: QuoteFormData): void {
   const { margin, contentWidth, lineHeight, paragraphSpacing } = LAYOUT;
 
-  // --- Header ---
-  drawSimpleHeader(doc);
+  // --- Decorative elements (consistent with all other pages) ---
+  drawTopRightCurve(doc);
+  drawLogo(doc, "right");
 
   let y = LAYOUT.contentStartY;
 
@@ -69,16 +70,29 @@ export function renderPage2(doc: jsPDF, data: QuoteFormData): void {
 
     if (items.length === 0) return;
 
+    // Overflow guard: stop if we're approaching the footer
+    if (y >= FOOTER.footerStartY - 20) return;
+
     // Category header (bold)
     doc.setFont("helvetica", "bold");
     doc.text(categoryLabel, margin, y);
     y += lineHeight;
 
-    // Bullet items (normal)
+    // Bullet items with proper text wrapping
     doc.setFont("helvetica", "normal");
     items.forEach((item) => {
-      doc.text(`• ${item}`, margin + 5, y);
-      y += lineHeight;
+      if (y >= FOOTER.footerStartY - lineHeight) return;
+
+      const availWidth = contentWidth - 10; // reserve space for indent after bullet
+      const textLines = doc.splitTextToSize(item, availWidth);
+
+      // Draw bullet marker on the first line only
+      doc.text("•", margin + 5, y);
+      textLines.forEach((line: string) => {
+        if (y >= FOOTER.footerStartY - lineHeight) return;
+        doc.text(line, margin + 10, y);
+        y += lineHeight;
+      });
     });
     y += paragraphSpacing;
   };
@@ -95,12 +109,13 @@ export function renderPage2(doc: jsPDF, data: QuoteFormData): void {
     y += lineHeight + paragraphSpacing;
   }
 
-  // --- Closing paragraph ---
-  setSmallFont(doc);
-  const closing = `Maatwerk e-learning kunnen we opzetten, net als onboarding. Een maatwerk e-learning kan al voor ${data.uurtarief_maatwerk} per uur worden opgezet, wanneer 't WEB de content al beschikbaar heeft. Moet alles nog ontwikkeld worden, dan kunnen we een pakketprijs afspreken.`;
-  const closingLines = doc.splitTextToSize(closing, contentWidth);
-  doc.text(closingLines, margin, y);
+  // --- Closing paragraph (only if space allows) ---
+  if (y < FOOTER.footerStartY - 20) {
+    setSmallFont(doc);
+    const closing = `Maatwerk e-learning kunnen we opzetten, net als onboarding. Een maatwerk e-learning kan al voor ${data.uurtarief_maatwerk} per uur worden opgezet, wanneer 't WEB de content al beschikbaar heeft. Moet alles nog ontwikkeld worden, dan kunnen we een pakketprijs afspreken.`;
+    const closingLines = doc.splitTextToSize(closing, contentWidth);
+    doc.text(closingLines, margin, y);
+  }
 
   // Note: Footer is drawn by orchestrator after all pages are rendered
-  // (to get correct total page count when Page 4 overflows)
 }

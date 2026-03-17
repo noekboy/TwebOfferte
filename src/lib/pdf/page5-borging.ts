@@ -20,7 +20,7 @@
 import { jsPDF } from "jspdf";
 import type { QuoteFormData } from "@/types";
 import { COLORS, LAYOUT, FONT_SIZE, FOOTER } from "./config";
-import { drawTopRightCurve, drawLogo, drawFooter, drawSectionTitle } from "./utils";
+import { drawTopRightCurve, drawLogo, drawSectionTitle } from "./utils";
 
 /** Return type for renderPage5 - includes final page count */
 export interface Page5Result {
@@ -169,8 +169,7 @@ export function renderPage5(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   const section3Body = "Voor de medewerkers wordt er een app beschikbaar gesteld waarin ze alle behaalde certificaten en verloopdata kunnen inzien.";
   drawWrappedText(ctx, section3Body, contentWidth);
 
-  // --- Footer on last page ---
-  drawFooter(doc, ctx.pageNum, data, ctx.pageNum);
+  // Footer is drawn by orchestrator after all pages are rendered
 
   return { totalPages: ctx.pageNum };
 }

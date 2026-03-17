@@ -29,7 +29,6 @@
 
 import { jsPDF } from "jspdf";
 import type { QuoteFormData } from "@/types";
-import { PAGE } from "./pdf/config";
 import { drawFooter } from "./pdf/utils";
 import { renderPage1 } from "./pdf/page1-cover";
 import { renderPage2 } from "./pdf/page2-intro";
@@ -42,15 +41,13 @@ import { renderPage8 } from "./pdf/page8-leerlijn-modules";
 
 /**
  * Generates a PDF quote document and triggers a browser download.
- * The document has at least 8 pages, but Pages 4-8 can span multiple pages
+ * The document has at least 8 pages, but any section can span multiple pages
  * if the content overflows.
  *
- * @param data - Form data from the QuoteForm component
+ * All footers are drawn at the very end once the true total page count is known,
+ * so "Pagina X van Y" is always correct on every page.
  *
- * AI BREADCRUMB: This function is called from quote-form.tsx on form submit.
- * The jsPDF doc is created here and passed to each page renderer.
- * Each renderer draws on the current page, then the orchestrator adds
- * a new page before calling the next renderer.
+ * @param data - Form data from the QuoteForm component
  */
 export async function generatePDF(data: QuoteFormData): Promise<void> {
   const doc = new jsPDF({
@@ -66,41 +63,39 @@ export async function generatePDF(data: QuoteFormData): Promise<void> {
   doc.addPage();
   renderPage2(doc, data);
 
-  // PAGE 3: E-learning overview + course table
+  // PAGE 3: E-learning overview + course table (may overflow)
   doc.addPage();
-  renderPage3(doc, data);
+  const { totalPages: page3Total } = renderPage3(doc, data, 3);
 
-  // PAGE 4: Maatwerk e-learning details (can span multiple pages)
+  // PAGE 4+: Maatwerk e-learning details (may overflow)
   doc.addPage();
-  const { totalPages: page4Total } = renderPage4(doc, data, 4);
+  const { totalPages: page4Total } = renderPage4(doc, data, page3Total + 1);
 
-  // PAGE 5+: Borging & Ondersteuning (starts on page after Page 4's last page)
+  // PAGE 5+: Borging & Ondersteuning (starts after page 4's last page)
   doc.addPage();
   const { totalPages: page5Total } = renderPage5(doc, data, page4Total + 1);
 
-  // PAGE 6+: Fysieke trainingen en ARBO ondersteuning (starts on page after Page 5's last page)
+  // PAGE 6+: Fysieke trainingen en ARBO ondersteuning
   doc.addPage();
   const { totalPages: page6Total } = renderPage6(doc, data, page5Total + 1);
 
-  // PAGE 7+: Voorbeeld leerlijn bouw (starts on page after Page 6's last page)
+  // PAGE 7+: Voorbeeld leerlijn bouw
   doc.addPage();
   const { totalPages: page7Total } = renderPage7(doc, data, page6Total + 1);
 
-  // PAGE 8+: Leerlijn Modules 3-6 (starts on page after Page 7's last page)
+  // PAGE 8+: Leerlijn Modules 3-6
   doc.addPage();
   const { totalPages: page8Total } = renderPage8(doc, data, page7Total + 1);
 
   const totalPages = page8Total;
 
-  // Update footers on pages 1-3 with correct total page count
-  // Note: Pages 4-8 footers are already drawn with correct count in their renderers
-  drawFooter(doc, 1, data, totalPages);
-  
-  doc.setPage(2);
-  drawFooter(doc, 2, data, totalPages);
-  
-  doc.setPage(3);
-  drawFooter(doc, 3, data, totalPages);
+  // Draw footers on ALL pages with the correct total page count.
+  // This runs last so every page — including overflow pages from any section —
+  // shows the right "Pagina X van Y" value.
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    drawFooter(doc, i, data, totalPages);
+  }
 
   // Save — triggers browser download
   doc.save(`Offerte_${data.offerte_nummer}_${data.klantnaam.replace(/\s+/g, "_")}.pdf`);

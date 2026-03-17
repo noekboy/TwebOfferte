@@ -22,7 +22,7 @@
 import { jsPDF } from "jspdf";
 import type { QuoteFormData } from "@/types";
 import { COLORS, LAYOUT, FONT_SIZE, FOOTER } from "./config";
-import { drawTopRightCurve, drawLogo, drawFooter, drawSectionTitle } from "./utils";
+import { drawTopRightCurve, drawLogo, drawSectionTitle } from "./utils";
 
 /** Return type for renderPage7 - includes final page count */
 export interface Page7Result {
@@ -54,7 +54,7 @@ function checkOverflow(ctx: RenderContext, neededSpace: number = 0): void {
     // Reset font settings for content (logo sets blue color and large font)
     ctx.doc.setFontSize(FONT_SIZE.small);
     ctx.doc.setFont("helvetica", "normal");
-    ctx.doc.setTextColor(0, 0, 0);
+    ctx.doc.setTextColor(...COLORS.darkGray);
     
     // Reset Y to position BELOW the blue curve graphic
     ctx.y = 80;
@@ -62,13 +62,12 @@ function checkOverflow(ctx: RenderContext, neededSpace: number = 0): void {
 }
 
 export function renderPage7(doc: jsPDF, data: QuoteFormData, startPageNum: number = 7): Page7Result {
-  const { margin, contentWidth } = LAYOUT;
-  const compactLineHeight = 4.5; // Compact spacing for this content-heavy page
+  const { margin, contentWidth, compactLineHeight } = LAYOUT;
 
   // Create render context
   const ctx: RenderContext = {
     doc,
-    y: 85, // Start below blue curve
+    y: 50, // Start below blue curve
     pageNum: startPageNum,
     data,
   };
@@ -80,7 +79,7 @@ export function renderPage7(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   // Reset font after logo
   doc.setFontSize(FONT_SIZE.small);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // =========================================================================
   // MAIN TITLE: "Voorbeeld leerlijn bouw"
@@ -93,14 +92,14 @@ export function renderPage7(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   // Reset font for body text
   doc.setFontSize(FONT_SIZE.small);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // =========================================================================
   // INTRO TEXT
   // =========================================================================
   const introText = "De volgende opzet is een voorbeeld van hoe de leerlijn in de bouw (basisvaardigheden) opgezet kan worden:";
   drawWrappedText(ctx, introText, contentWidth, compactLineHeight);
-  ctx.y += 5;
+  ctx.y += 3;
 
   // =========================================================================
   // TREE STRUCTURE: Leerlijn (Bouw – Basis)
@@ -113,7 +112,7 @@ export function renderPage7(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
 
   // Reset for tree items
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // Tree items with indentation
   // Note: Using ASCII characters instead of Unicode box-drawing (└──) because
@@ -135,7 +134,7 @@ export function renderPage7(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
     ctx.y += compactLineHeight;
   });
 
-  ctx.y += 6;
+  ctx.y += 4;
 
   // =========================================================================
   // SECTION: Start: Basistraining Bouw
@@ -146,11 +145,11 @@ export function renderPage7(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   });
   doc.setFontSize(FONT_SIZE.small);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // Sub-header: Doel van de training
   doc.setFont("helvetica", "bold");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
   doc.text("Doel van de training", margin, ctx.y);
   ctx.y += compactLineHeight + 1;
 
@@ -178,11 +177,11 @@ export function renderPage7(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   doc.setTextColor(...COLORS.darkGray);
   const noteText = "D.m.v. een e-learning met introductie werken in de bouw met afsluitend een kort examen (veiligheid, basisbegrippen).";
   drawWrappedText(ctx, noteText, contentWidth, compactLineHeight);
-  ctx.y += 5;
+  ctx.y += 3;
 
   // Reset font size
   doc.setFontSize(FONT_SIZE.small);
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // =========================================================================
   // SECTION: Module 1 – Veilig werken op de bouw
@@ -193,7 +192,7 @@ export function renderPage7(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   });
   doc.setFontSize(FONT_SIZE.small);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // Sub-header: Theorie d.m.v. E-learning incl. examenvragen
   doc.setFont("helvetica", "bold");
@@ -211,7 +210,7 @@ export function renderPage7(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
     "Onveilige situaties herkennen (foto/video)",
   ];
   drawBullets(ctx, theorieBullets, contentWidth, compactLineHeight);
-  ctx.y += 4;
+  ctx.y += 2;
 
   // Sub-header: Praktijk
   doc.setFont("helvetica", "bold");
@@ -235,11 +234,11 @@ export function renderPage7(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   doc.setFontSize(FONT_SIZE.tiny);
   doc.setTextColor(...COLORS.darkGray);
   doc.text("Aftekenen door leermeester / voorman", margin, ctx.y);
-  ctx.y += 5;
+  ctx.y += 3;
 
   // Reset font size
   doc.setFontSize(FONT_SIZE.small);
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // =========================================================================
   // SECTION: Module 2 – Gereedschapskennis
@@ -250,7 +249,7 @@ export function renderPage7(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   });
   doc.setFontSize(FONT_SIZE.small);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // Sub-header: E-learning
   doc.setFont("helvetica", "bold");
@@ -282,8 +281,7 @@ export function renderPage7(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   ];
   drawBullets(ctx, gereedschapPraktijkBullets, contentWidth, compactLineHeight);
 
-  // --- Footer on last page ---
-  drawFooter(doc, ctx.pageNum, data, ctx.pageNum);
+  // Footer is drawn by orchestrator after all pages are rendered
 
   return { totalPages: ctx.pageNum };
 }

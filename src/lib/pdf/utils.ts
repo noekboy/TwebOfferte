@@ -104,9 +104,9 @@ export function drawSimpleHeader(doc: jsPDF): void {
  * - Center below: "Pagina X van Y"
  * - Left below: "Datum {formatted date}" (if date is set)
  */
-export function drawFooter(doc: jsPDF, pageNum: number, data: QuoteFormData, totalPages?: number): void {
+export function drawFooter(doc: jsPDF, pageNum: number, data: QuoteFormData, totalPages: number): void {
   const { margin } = LAYOUT;
-  const actualTotalPages = totalPages ?? PAGE.totalPages;
+  const actualTotalPages = totalPages;
 
   doc.setFontSize(FONT_SIZE.tiny);
   doc.setTextColor(...COLORS.lightGray);

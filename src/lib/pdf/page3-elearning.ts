@@ -15,20 +15,25 @@
  * (text left, pyramid right), then a FULL-WIDTH table below.
  * The pyramid has 7 levels from narrow (top) to wide (bottom).
  * The course table shows language availability with green circles.
+ * If the course table overflows the page, it continues on a new page.
  * =============================================================================
  */
 
 import { jsPDF } from "jspdf";
 import type { QuoteFormData } from "@/types";
 import { ELEARNING_COURSES } from "@/types";
-import { COLORS, LAYOUT, FONT_SIZE, PAGE, PYRAMID, TABLE } from "./config";
+import { COLORS, LAYOUT, FONT_SIZE, PAGE, PYRAMID, TABLE, FOOTER } from "./config";
 import { drawTopRightCurve, drawLogo } from "./utils";
+
+export interface Page3Result {
+  totalPages: number;
+}
 
 // =============================================================================
 // MAIN PAGE RENDERER
 // =============================================================================
 
-export function renderPage3(doc: jsPDF, data: QuoteFormData): void {
+export function renderPage3(doc: jsPDF, data: QuoteFormData, startPageNum: number = 3): Page3Result {
   const { margin, contentWidth } = LAYOUT;
 
   // --- Decorative elements ---
@@ -58,11 +63,11 @@ export function renderPage3(doc: jsPDF, data: QuoteFormData): void {
   // Move past both columns
   y = Math.max(textEndY, pyramidEndY) + 10;
 
-  // --- Course table ---
-  drawCourseTable(doc, y, data);
+  // --- Course table (with overflow handling) ---
+  const finalPageNum = drawCourseTable(doc, y, data, startPageNum);
 
   // Note: Footer is drawn by orchestrator after all pages are rendered
-  // (to get correct total page count when Page 4 overflows)
+  return { totalPages: finalPageNum };
 }
 
 // =============================================================================
@@ -78,7 +83,7 @@ const INTRO_PARAGRAPHS = [
 ];
 
 function drawIntroText(doc: jsPDF, startY: number, maxWidth: number): number {
-  const { margin } = LAYOUT;
+  const { margin, smallLineHeight, paragraphSpacing } = LAYOUT;
 
   doc.setFontSize(FONT_SIZE.body);
   doc.setFont("helvetica", "normal");
@@ -88,7 +93,7 @@ function drawIntroText(doc: jsPDF, startY: number, maxWidth: number): number {
   INTRO_PARAGRAPHS.forEach((text) => {
     const lines = doc.splitTextToSize(text, maxWidth);
     doc.text(lines, margin, y);
-    y += lines.length * 5 + 4;
+    y += lines.length * smallLineHeight + paragraphSpacing;
   });
 
   return y;
@@ -101,6 +106,7 @@ function drawIntroText(doc: jsPDF, startY: number, maxWidth: number): number {
 /**
  * Draws the 7-level learning retention pyramid.
  * Each level is a rounded rectangle with text inside and percentage outside.
+ * Text is clipped to bar width to prevent overflow on narrow bars.
  *
  * AI BREADCRUMB: The pyramid goes from narrow (top, "Luisteren 10%")
  * to wide (bottom, "Uitleggen aan anderen 95%"). Width starts at 40%
@@ -132,10 +138,12 @@ function drawPyramid(
     doc.setFillColor(...COLORS.darkBlue);
     doc.roundedRect(levelX, levelY, levelWidth, levelHeight, 1, 1, "F");
 
-    // Text inside bar (white)
+    // Text inside bar (white) — clipped to available bar width to prevent overflow
     doc.setTextColor(...COLORS.white);
     doc.setFont("helvetica", "normal");
-    doc.text(level.text, levelX + 3, levelY + 5);
+    const availWidth = levelWidth - 6; // 3mm padding each side
+    const labelLines = doc.splitTextToSize(level.text, availWidth);
+    doc.text(labelLines[0], levelX + 3, levelY + 5);
 
     // Percentage outside bar (dark gray, to the right)
     doc.setTextColor(...COLORS.darkGray);
@@ -146,18 +154,20 @@ function drawPyramid(
 }
 
 // =============================================================================
-// COURSE TABLE
+// COURSE TABLE (with page-break support)
 // =============================================================================
 
 /**
  * Draws the e-learning course table with columns:
  * E-learning | Duur | NL | UK | PL
  *
+ * Handles overflow by adding a new page and continuing the table.
+ *
  * AI BREADCRUMB: If no courses are selected, ALL courses are shown.
  * Language availability is shown as green filled circles (true),
  * "In ontwikkeling" italic text (in_dev), or nothing (false).
  */
-function drawCourseTable(doc: jsPDF, startY: number, data: QuoteFormData): void {
+function drawCourseTable(doc: jsPDF, startY: number, data: QuoteFormData, startPageNum: number): number {
   const { margin, contentWidth } = LAYOUT;
   const { rowHeight, colRatios, circleRadius } = TABLE;
 
@@ -168,31 +178,37 @@ function drawCourseTable(doc: jsPDF, startY: number, data: QuoteFormData): void 
       ? ELEARNING_COURSES.filter((c) => selectedCourses.includes(c.id))
       : [...ELEARNING_COURSES];
 
-  if (coursesToShow.length === 0) return;
+  if (coursesToShow.length === 0) return startPageNum;
 
   // Calculate column positions (absolute X positions)
   const colWidths = colRatios.map((r) => contentWidth * r);
-  const colX: number[] = [margin]; // First column starts at margin
+  const colX: number[] = [margin];
   for (let i = 1; i < colWidths.length; i++) {
     colX.push(colX[i - 1] + colWidths[i - 1]);
   }
 
   let y = startY;
+  let pageNum = startPageNum;
 
-  // --- Table header row ---
-  doc.setFillColor(...COLORS.darkBlue);
-  doc.rect(margin, y, contentWidth, rowHeight, "F");
-  doc.setTextColor(...COLORS.white);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(FONT_SIZE.small);
+  // Helper: draw the table header row at current y
+  const drawTableHeader = () => {
+    doc.setFillColor(...COLORS.darkBlue);
+    doc.rect(margin, y, contentWidth, rowHeight, "F");
+    doc.setTextColor(...COLORS.white);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(FONT_SIZE.small);
 
-  doc.text("E-learning", colX[0] + 3, y + 5.5);
-  doc.text("Duur", colX[1] + 3, y + 5.5);
-  doc.text("NL", colX[2] + colWidths[2] / 2, y + 5.5, { align: "center" });
-  doc.text("UK", colX[3] + colWidths[3] / 2, y + 5.5, { align: "center" });
-  doc.text("PL", colX[4] + colWidths[4] / 2, y + 5.5, { align: "center" });
+    doc.text("E-learning", colX[0] + 3, y + 5.5);
+    doc.text("Duur", colX[1] + 3, y + 5.5);
+    doc.text("NL", colX[2] + colWidths[2] / 2, y + 5.5, { align: "center" });
+    doc.text("UK", colX[3] + colWidths[3] / 2, y + 5.5, { align: "center" });
+    doc.text("PL", colX[4] + colWidths[4] / 2, y + 5.5, { align: "center" });
 
-  y += rowHeight;
+    y += rowHeight;
+  };
+
+  // Draw initial header
+  drawTableHeader();
 
   // --- Table data rows ---
   doc.setFont("helvetica", "normal");
@@ -200,6 +216,23 @@ function drawCourseTable(doc: jsPDF, startY: number, data: QuoteFormData): void 
   doc.setFontSize(FONT_SIZE.small);
 
   coursesToShow.forEach((course, index) => {
+    // Check overflow before each row
+    if (y + rowHeight >= FOOTER.footerStartY) {
+      doc.addPage();
+      pageNum++;
+
+      // Decorative elements on continuation page
+      drawTopRightCurve(doc);
+      drawLogo(doc, "right");
+
+      doc.setFontSize(FONT_SIZE.small);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(...COLORS.darkGray);
+
+      y = 45;
+      drawTableHeader();
+    }
+
     // Alternating row background
     if (index % 2 === 1) {
       doc.setFillColor(...COLORS.tableRowAlt);
@@ -248,4 +281,6 @@ function drawCourseTable(doc: jsPDF, startY: number, data: QuoteFormData): void 
 
     y += rowHeight;
   });
+
+  return pageNum;
 }

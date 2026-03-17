@@ -30,7 +30,7 @@
 import { jsPDF } from "jspdf";
 import type { QuoteFormData } from "@/types";
 import { COLORS, LAYOUT, FONT_SIZE, FOOTER } from "./config";
-import { drawTopRightCurve, drawLogo, drawFooter, drawSectionTitle } from "./utils";
+import { drawTopRightCurve, drawLogo, drawSectionTitle } from "./utils";
 
 /** Return type for renderPage4 - includes final page count */
 export interface Page4Result {
@@ -119,8 +119,7 @@ export function renderPage4(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
 
   drawSection2Content(ctx);
 
-  // --- Footer on last page ---
-  drawFooter(doc, ctx.pageNum, data, ctx.pageNum);
+  // Footer is drawn by orchestrator after all pages are rendered
 
   return { totalPages: ctx.pageNum };
 }

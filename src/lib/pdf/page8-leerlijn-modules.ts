@@ -20,7 +20,7 @@
 import { jsPDF } from "jspdf";
 import type { QuoteFormData } from "@/types";
 import { COLORS, LAYOUT, FONT_SIZE, FOOTER } from "./config";
-import { drawTopRightCurve, drawLogo, drawFooter, drawSectionTitle } from "./utils";
+import { drawTopRightCurve, drawLogo, drawSectionTitle } from "./utils";
 
 /** Return type for renderPage8 - includes final page count */
 export interface Page8Result {
@@ -52,7 +52,7 @@ function checkOverflow(ctx: RenderContext, neededSpace: number = 0): void {
     // Reset font settings for content (logo sets blue color and large font)
     ctx.doc.setFontSize(FONT_SIZE.small);
     ctx.doc.setFont("helvetica", "normal");
-    ctx.doc.setTextColor(0, 0, 0);
+    ctx.doc.setTextColor(...COLORS.darkGray);
     
     // Reset Y to position BELOW the blue curve graphic
     ctx.y = 80;
@@ -60,13 +60,12 @@ function checkOverflow(ctx: RenderContext, neededSpace: number = 0): void {
 }
 
 export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: number = 8): Page8Result {
-  const { margin, contentWidth } = LAYOUT;
-  const compactLineHeight = 4.5; // Compact spacing for this content-heavy page
+  const { margin, contentWidth, compactLineHeight } = LAYOUT;
 
   // Create render context
   const ctx: RenderContext = {
     doc,
-    y: 85, // Start below blue curve
+    y: 50, // Start below blue curve
     pageNum: startPageNum,
     data,
   };
@@ -78,7 +77,7 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   // Reset font after logo
   doc.setFontSize(FONT_SIZE.small);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // =========================================================================
   // SECTION: Module 3 – Technisch tekening lezen (basis)
@@ -89,13 +88,13 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   });
   doc.setFontSize(FONT_SIZE.small);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // Sub-header: E-learning
   doc.setFont("helvetica", "bold");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
   doc.text("E-learning", margin, ctx.y);
-  ctx.y += compactLineHeight + 1;
+  ctx.y += compactLineHeight;
 
   doc.setFont("helvetica", "normal");
   const module3ElearningBullets = [
@@ -106,12 +105,12 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
     "Wat moet je kunnen lezen als uitvoerder/handlanger",
   ];
   drawBullets(ctx, module3ElearningBullets, contentWidth, compactLineHeight);
-  ctx.y += 3;
+  ctx.y += 2;
 
   // Sub-header: Praktijk
   doc.setFont("helvetica", "bold");
   doc.text("Praktijk", margin, ctx.y);
-  ctx.y += compactLineHeight + 1;
+  ctx.y += compactLineHeight;
 
   doc.setFont("helvetica", "normal");
   const module3PraktijkBullets = [
@@ -121,7 +120,7 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
     "Interactieve oefeningen (wat zie je op de tekening?)",
   ];
   drawBullets(ctx, module3PraktijkBullets, contentWidth, compactLineHeight);
-  ctx.y += 5;
+  ctx.y += 3;
 
   // =========================================================================
   // SECTION: Module 4 – Good Housekeeping (werkplek & orde)
@@ -132,13 +131,13 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   });
   doc.setFontSize(FONT_SIZE.small);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // Sub-header: E-learning
   doc.setFont("helvetica", "bold");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
   doc.text("E-learning", margin, ctx.y);
-  ctx.y += compactLineHeight + 1;
+  ctx.y += compactLineHeight;
 
   doc.setFont("helvetica", "normal");
   const module4ElearningBullets = [
@@ -148,12 +147,12 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
     "Dagelijkse routines",
   ];
   drawBullets(ctx, module4ElearningBullets, contentWidth, compactLineHeight);
-  ctx.y += 3;
+  ctx.y += 2;
 
   // Sub-header: Praktijk
   doc.setFont("helvetica", "bold");
   doc.text("Praktijk", margin, ctx.y);
-  ctx.y += compactLineHeight + 1;
+  ctx.y += compactLineHeight;
 
   doc.setFont("helvetica", "normal");
   const module4PraktijkBullets = [
@@ -163,7 +162,7 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
     "Checklijst toepassen",
   ];
   drawBullets(ctx, module4PraktijkBullets, contentWidth, compactLineHeight);
-  ctx.y += 5;
+  ctx.y += 3;
 
   // =========================================================================
   // SECTION: Module 5 – Stellen van een woning (profielen)
@@ -174,7 +173,7 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   });
   doc.setFontSize(FONT_SIZE.small);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // Note (italic or normal text)
   doc.setFont("helvetica", "italic");
@@ -185,13 +184,13 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
 
   // Reset font
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // Sub-header: E-learning
   doc.setFont("helvetica", "bold");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
   doc.text("E-learning", margin, ctx.y);
-  ctx.y += compactLineHeight + 1;
+  ctx.y += compactLineHeight;
 
   doc.setFont("helvetica", "normal");
   const module5ElearningBullets = [
@@ -201,12 +200,12 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
     "Volgorde van werkzaamheden",
   ];
   drawBullets(ctx, module5ElearningBullets, contentWidth, compactLineHeight);
-  ctx.y += 3;
+  ctx.y += 2;
 
   // Sub-header: Praktijk
   doc.setFont("helvetica", "bold");
   doc.text("Praktijk", margin, ctx.y);
-  ctx.y += compactLineHeight + 1;
+  ctx.y += compactLineHeight;
 
   doc.setFont("helvetica", "normal");
   const module5PraktijkBullets = [
@@ -217,7 +216,7 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
     "Fouten herkennen & herstellen",
   ];
   drawBullets(ctx, module5PraktijkBullets, contentWidth, compactLineHeight);
-  ctx.y += 5;
+  ctx.y += 3;
 
   // =========================================================================
   // SECTION: Module 6 – Werken op hoogte & rolsteigers
@@ -228,13 +227,13 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   });
   doc.setFontSize(FONT_SIZE.small);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
 
   // Sub-header: E-learning
   doc.setFont("helvetica", "bold");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
   doc.text("E-learning", margin, ctx.y);
-  ctx.y += compactLineHeight + 1;
+  ctx.y += compactLineHeight;
 
   doc.setFont("helvetica", "normal");
   const module6ElearningBullets = [
@@ -245,17 +244,17 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
     "Veelgemaakte fouten",
   ];
   drawBullets(ctx, module6ElearningBullets, contentWidth, compactLineHeight);
-  ctx.y += 3;
+  ctx.y += 2;
 
   // Sub-header: Kennistoets (evt. VCA-achtig)
   doc.setFont("helvetica", "bold");
   doc.text("Kennistoets (evt. VCA-achtig)", margin, ctx.y);
-  ctx.y += compactLineHeight + 3;
+  ctx.y += compactLineHeight + 1;
 
   // Sub-header: Praktijk
   doc.setFont("helvetica", "bold");
   doc.text("Praktijk", margin, ctx.y);
-  ctx.y += compactLineHeight + 1;
+  ctx.y += compactLineHeight;
 
   doc.setFont("helvetica", "normal");
   const module6PraktijkBullets = [
@@ -265,15 +264,14 @@ export function renderPage8(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
     "Afbouwen & opslaan",
   ];
   drawBullets(ctx, module6PraktijkBullets, contentWidth, compactLineHeight);
-  ctx.y += 4;
+  ctx.y += 3;
 
   // Closing Note (Bold)
   doc.setFont("helvetica", "bold");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(...COLORS.darkGray);
   doc.text("Zonder praktijk geen inzetbaarheid", margin, ctx.y);
 
-  // --- Footer on last page ---
-  drawFooter(doc, ctx.pageNum, data, ctx.pageNum);
+  // Footer is drawn by orchestrator after all pages are rendered
 
   return { totalPages: ctx.pageNum };
 }

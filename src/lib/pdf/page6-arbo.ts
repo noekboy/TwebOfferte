@@ -21,7 +21,7 @@
 import { jsPDF } from "jspdf";
 import type { QuoteFormData } from "@/types";
 import { COLORS, LAYOUT, FONT_SIZE, FOOTER } from "./config";
-import { drawTopRightCurve, drawLogo, drawFooter, drawSectionTitle } from "./utils";
+import { drawTopRightCurve, drawLogo, drawSectionTitle } from "./utils";
 
 /** Return type for renderPage6 - includes final page count */
 export interface Page6Result {
@@ -91,7 +91,7 @@ export function renderPage6(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   // Reset font for body text (section title sets blue color)
   doc.setFontSize(FONT_SIZE.small);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(0, 0, 0); // Black for body text
+  doc.setTextColor(...COLORS.darkGray);
 
   // =========================================================================
   // INTRO PARAGRAPHS
@@ -131,8 +131,7 @@ export function renderPage6(doc: jsPDF, data: QuoteFormData, startPageNum: numbe
   const closing = "Door te investeren in ARBO-trainingen toont jullie organisatie niet alleen betrokkenheid bij het welzijn van medewerkers, maar wordt ook het risico";
   drawWrappedText(ctx, closing, contentWidth);
 
-  // --- Footer on last page ---
-  drawFooter(doc, ctx.pageNum, data, ctx.pageNum);
+  // Footer is drawn by orchestrator after all pages are rendered
 
   return { totalPages: ctx.pageNum };
 }

@@ -49,8 +49,6 @@ export const PAGE = {
   width: 210,
   /** A4 height in mm */
   height: 297,
-  /** Total number of pages in the PDF */
-  totalPages: 4,
 } as const;
 
 // =============================================================================
@@ -68,8 +66,10 @@ export const LAYOUT = {
   smallLineHeight: 5,
   /** Space between paragraphs */
   paragraphSpacing: 4,
+  /** Compact line height for content-heavy pages (7 & 8) */
+  compactLineHeight: 4.5,
   /** Y position where content starts after header */
-  contentStartY: 40,
+  contentStartY: 45,
 } as const;
 
 // =============================================================================
